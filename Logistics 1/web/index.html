@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNIAJC Logistics</title>
+<style>
+  :root {
+    --azul: #1d4ed8;
+    --oscuro: #1e3a8a;
+    --fondo: #f1f5f9;
+    --borde: #e2e8f0;
+    --texto: #0f172a;
+    --gris: #64748b;
+    --verde: #16a34a;
+    --rojo: #dc2626;
+    --ambar: #d97706;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: var(--fondo); color: var(--texto); font-size: 14px; }
+  header { background: var(--oscuro); color: #fff; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+  header h1 { margin: 0; font-size: 20px; }
+  header span { font-size: 13px; opacity: .8; }
+  .contenedor { display: grid; grid-template-columns: 380px 1fr; gap: 20px; padding: 20px 28px; align-items: start; }
+  @media (max-width: 980px) { .contenedor { grid-template-columns: 1fr; } }
+  .tarjeta { background: #fff; border: 1px solid var(--borde); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  .tarjeta h2 { margin: 0 0 12px; font-size: 16px; }
+  label { display: block; font-size: 12px; color: var(--gris); margin: 10px 0 4px; font-weight: 600; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; font-family: inherit; }
+  input:focus, select:focus { outline: 2px solid #93c5fd; border-color: var(--azul); }
+  .fila { display: flex; gap: 8px; }
+  .fila > * { flex: 1; }
+  button { padding: 8px 12px; border: none; border-radius: 6px; background: var(--azul); color: #fff; font-size: 13px; cursor: pointer; font-family: inherit; }
+  button:hover { filter: brightness(1.1); }
+  button.claro { background: #e2e8f0; color: var(--texto); }
+  button.peligro { background: var(--rojo); }
+  button.verde { background: var(--verde); }
+  button.grande { width: 100%; padding: 11px; margin-top: 14px; font-size: 15px; }
+  .producto { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--borde); }
+  .producto:last-child { border-bottom: none; }
+  .producto .info { flex: 1; }
+  .producto .info b { display: block; }
+  .producto .info small { color: var(--gris); }
+  .producto input { width: 64px; text-align: center; }
+  .pocos { color: var(--rojo); font-weight: 600; }
+  .ayuda { font-size: 12px; margin-top: 4px; }
+  .ok { color: var(--verde); }
+  .alerta { color: var(--ambar); }
+  .vacio { color: var(--gris); text-align: center; padding: 30px 10px; }
+
+  .pedido { border: 1px solid var(--borde); border-radius: 10px; padding: 14px; margin-bottom: 14px; background: #fff; }
+  .pedido-cab { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .pedido-cab h3 { margin: 0; font-size: 16px; }
+  .pedido-cab small { color: var(--gris); display: block; font-weight: normal; }
+  .insignia { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; color: #fff; }
+  .Pendiente { background: var(--ambar); }
+  .Pagado { background: var(--azul); }
+  .EnPreparacion { background: #7c3aed; }
+  .Enviado { background: #0891b2; }
+  .Entregado { background: var(--verde); }
+  .Cancelado { background: var(--rojo); }
+  .pasos { display: flex; gap: 4px; margin: 10px 0 12px; }
+  .paso { flex: 1; text-align: center; font-size: 11px; padding: 5px 2px; background: #e2e8f0; color: var(--gris); border-radius: 4px; }
+  .paso.hecho { background: #bfdbfe; color: var(--oscuro); }
+  .paso.actual { background: var(--azul); color: #fff; font-weight: 700; }
+  .detalle { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 700px) { .detalle { grid-template-columns: 1fr; } }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--borde); font-size: 13px; }
+  th { background: #f8fafc; color: var(--gris); font-size: 12px; }
+  td.num, th.num { text-align: right; }
+  tr.total td { font-weight: 700; font-size: 15px; border-bottom: none; }
+  .acciones { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .admin { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #cbd5e1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 700px) { .admin { grid-template-columns: 1fr; } }
+  .admin .fila { gap: 4px; }
+  .admin label { margin-top: 0; }
+  .pestanas { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
+  .pestanas button { background: #e2e8f0; color: var(--texto); }
+  .pestanas button.activa { background: var(--oscuro); color: #fff; }
+  #aviso { position: fixed; top: 16px; right: 16px; max-width: 420px; padding: 12px 16px; border-radius: 8px; color: #fff; font-size: 14px; display: none; z-index: 10; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>UNIAJC Logistics</h1>
+  <span>Panel de pedidos</span>
+</header>
+<div id="aviso"></div>
+
+<div class="contenedor">
+
+  <div>
+    <div class="tarjeta">
+      <h2>Nuevo pedido</h2>
+
+      <label for="cliente">Cliente</label>
+      <input id="cliente" list="listaClientes" placeholder="Nombre del cliente" autocomplete="off">
+      <datalist id="listaClientes"></datalist>
+      <div id="ayudaCliente" class="ayuda"></div>
+
+      <label>Productos</label>
+      <div id="catalogo"></div>
+
+      <label for="direccion">Dirección de entrega</label>
+      <input id="direccion" placeholder="Ej: Cra 28 # 30-15">
+
+      <div class="fila">
+        <div>
+          <label for="ciudad">Ciudad</label>
+          <input id="ciudad" list="listaCiudades" placeholder="Ej: Palmira">
+          <datalist id="listaCiudades">
+            <option>Cali</option><option>Palmira</option><option>Bogotá</option><option>Medellín</option>
+            <option>Jamundí</option><option>Leticia</option><option>Quito</option><option>Madrid</option>
+            <option>Miami</option><option>Tokio</option>
+          </datalist>
+        </div>
+        <div>
+          <label for="pais">País</label>
+          <select id="pais">
+            <option>Colombia</option><option>Estados Unidos</option><option>Ecuador</option>
+            <option>España</option><option>Japón</option><option>Otro</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="envio">Tipo de envío</label>
+      <select id="envio"></select>
+
+      <button class="grande" onclick="crearPedido()">Crear pedido</button>
+    </div>
+  </div>
+
+  <div>
+    <div class="tarjeta">
+      <h2>Pedidos</h2>
+      <div id="pedidos"></div>
+    </div>
+
+    <div class="tarjeta">
+      <div class="pestanas" id="pestanas"></div>
+      <div id="panel"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const PASOS = [
+  ['Pendiente', 'Pendiente'], ['Pagado', 'Pagado'], ['EnPreparacion', 'En preparación'],
+  ['Enviado', 'Enviado'], ['Entregado', 'Entregado']
+];
+const PESTANAS = ['Rechazados', 'Auditoría', 'Correos', 'Bodega', 'Comandos', 'Inventario', 'Clientes'];
+let datos = null;
+let pestanaActual = 'Rechazados';
+
+const dinero = n => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(n);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function aviso(texto, error) {
+  const caja = document.getElementById('aviso');
+  caja.textContent = texto;
+  caja.style.background = error ? '#dc2626' : '#16a34a';
+  caja.style.display = 'block';
+  clearTimeout(aviso.temporizador);
+  aviso.temporizador = setTimeout(() => caja.style.display = 'none', 4500);
+}
+
+async function llamar(url, parametros) {
+  const respuesta = await fetch(url, { method: 'POST', body: new URLSearchParams(parametros || {}) });
+  const resultado = await respuesta.json();
+  if (!respuesta.ok) throw new Error(resultado.error);
+  return resultado;
+}
+
+async function cargar() {
+  const respuesta = await fetch('/api/estado');
+  datos = await respuesta.json();
+  dibujarFormulario();
+  dibujarPedidos();
+  dibujarPestanas();
+}
+
+function dibujarFormulario() {
+  const cantidades = {};
+  document.querySelectorAll('.cantidad').forEach(c => cantidades[c.dataset.id] = c.value);
+
+  document.getElementById('catalogo').innerHTML = datos.productos.map(p => `
+    <div class="producto">
+      <div class="info">
+        <b>${esc(p.nombre)}</b>
+        <small>${dinero(p.precio)} · ${p.peso} kg · <span class="${p.stock <= 3 ? 'pocos' : ''}">stock ${p.stock}</span></small>
+      </div>
+      <input type="number" min="0" value="${cantidades[p.id] || 0}" class="cantidad" data-id="${p.id}">
+    </div>`).join('');
+
+  const seleccionado = document.getElementById('envio').value;
+  document.getElementById('envio').innerHTML = datos.envios.map(e =>
+    `<option value="${e.id}">${esc(e.nombre)} (${e.dias} días)</option>`).join('');
+  if (seleccionado) document.getElementById('envio').value = seleccionado;
+
+  document.getElementById('listaClientes').innerHTML = datos.clientes.map(c => `<option>${esc(c.nombre)}</option>`).join('');
+  mostrarAyudaCliente();
+}
+
+function mostrarAyudaCliente() {
+  const nombre = document.getElementById('cliente').value.trim();
+  const ayuda = document.getElementById('ayudaCliente');
+  const cliente = datos.clientes.find(c => c.nombre === nombre);
+  if (!nombre) { ayuda.textContent = ''; return; }
+  ayuda.className = 'ayuda ' + (cliente ? 'ok' : 'alerta');
+  ayuda.textContent = cliente ? `Cliente con historial (${cliente.pedidos} pedidos)` : 'Cliente nuevo, sin historial';
+}
+document.getElementById('cliente').addEventListener('input', () => datos && mostrarAyudaCliente());
+
+async function crearPedido() {
+  const items = [...document.querySelectorAll('.cantidad')]
+    .filter(c => Number(c.value) > 0).map(c => c.dataset.id + ':' + c.value).join(',');
+  try {
+    const r = await llamar('/api/crear', {
+      cliente: document.getElementById('cliente').value,
+      items: items,
+      direccion: document.getElementById('direccion').value,
+      ciudad: document.getElementById('ciudad').value,
+      pais: document.getElementById('pais').value,
+      envio: document.getElementById('envio').value
+    });
+    document.querySelectorAll('.cantidad').forEach(c => c.value = 0);
+    aviso('Pedido ' + r.id + ' creado');
+  } catch (e) {
+    aviso(e.message, true);
+  }
+  cargar();
+}
+
+async function accion(id, nombre, valor) {
+  try {
+    await llamar('/api/accion/' + id + '/' + nombre, { valor: valor === undefined ? '' : valor });
+    aviso('Listo: ' + nombre + ' en ' + id);
+  } catch (e) {
+    aviso(e.message, true);
+  }
+  cargar();
+}
+
+function leer(id) { return document.getElementById(id).value; }
+
+function dibujarPedidos() {
+  const caja = document.getElementById('pedidos');
+  if (datos.pedidos.length === 0) {
+    caja.innerHTML = '<div class="vacio">Todavía no hay pedidos. Crea el primero desde el formulario.</div>';
+    return;
+  }
+  caja.innerHTML = [...datos.pedidos].reverse().map(p => {
+    const posicion = PASOS.findIndex(x => x[0] === p.estado);
+    const pasos = p.estado === 'Cancelado' ? '' : '<div class="pasos">' + PASOS.map((x, i) =>
+      `<div class="paso ${i < posicion ? 'hecho' : ''} ${i === posicion ? 'actual' : ''}">${x[1]}</div>`).join('') + '</div>';
+    const filas = p.items.map(i => `<tr><td>${esc(i.nombre)} x ${i.cantidad}</td><td class="num">${dinero(i.subtotal)}</td></tr>`).join('');
+    return `
+    <div class="pedido">
+      <div class="pedido-cab">
+        <h3>${p.id} · ${esc(p.cliente)}<small>${p.fecha}</small></h3>
+        <span class="insignia ${p.estado}">${p.estado}</span>
+      </div>
+      ${pasos}
+      <div class="detalle">
+        <table>
+          ${filas}
+          <tr><td>Subtotal</td><td class="num">${dinero(p.subtotal)}</td></tr>
+          <tr><td>Descuento (${p.descuento}%)</td><td class="num">- ${dinero(p.montoDescuento)}</td></tr>
+          <tr><td>Envío ${esc(p.envio)} (${p.dias} días)</td><td class="num">${dinero(p.costoEnvio)}</td></tr>
+          <tr class="total"><td>Total</td><td class="num">${dinero(p.total)}</td></tr>
+        </table>
+        <div>
+          <b>Entrega</b><br>${esc(p.direccion)}<br>${esc(p.ciudad)}, ${esc(p.pais)}
+        </div>
+      </div>
+      <div class="acciones">
+        <button class="verde" onclick="accion('${p.id}','pagar')">Pagar</button>
+        <button onclick="accion('${p.id}','preparar')">Preparar</button>
+        <button onclick="accion('${p.id}','enviar')">Enviar</button>
+        <button onclick="accion('${p.id}','entregar')">Entregar</button>
+        <button class="peligro" onclick="accion('${p.id}','cancelar')">Cancelar</button>
+        <button class="claro" onclick="accion('${p.id}','deshacer')">Deshacer último cambio</button>
+      </div>
+      <div class="admin">
+        <div>
+          <label>Cambiar envío (solo antes de pagar)</label>
+          <div class="fila">
+            <select id="envio-${p.id}">${datos.envios.map(e => `<option value="${e.id}">${esc(e.nombre)}</option>`).join('')}</select>
+            <button class="claro" onclick="accion('${p.id}','envio', leer('envio-${p.id}'))">Aplicar</button>
+          </div>
+        </div>
+        <div>
+          <label>Descuento %</label>
+          <div class="fila">
+            <input id="desc-${p.id}" type="number" min="0" max="100" placeholder="10">
+            <button class="claro" onclick="accion('${p.id}','descuento', leer('desc-${p.id}'))">Aplicar</button>
+          </div>
+        </div>
+        <div>
+          <label>Nueva dirección</label>
+          <div class="fila">
+            <input id="dir-${p.id}" placeholder="Calle 5 # 38-20">
+            <button class="claro" onclick="accion('${p.id}','direccion', leer('dir-${p.id}'))">Cambiar</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function tabla(cabeceras, filas, vacio) {
+  if (filas.length === 0) return `<div class="vacio">${vacio}</div>`;
+  return '<table><tr>' + cabeceras.map(c => `<th>${c}</th>`).join('') + '</tr>' +
+    filas.map(f => '<tr>' + f.map(c => `<td>${esc(c)}</td>`).join('') + '</tr>').join('') + '</table>';
+}
+
+function dibujarPestanas() {
+  document.getElementById('pestanas').innerHTML = PESTANAS.map(n =>
+    `<button class="${n === pestanaActual ? 'activa' : ''}" onclick="pestanaActual='${n}';dibujarPestanas()">${n}</button>`).join('');
+  const inversa = lista => [...lista].reverse();
+  const paneles = {
+    'Rechazados': () => tabla(['Hora', 'Cliente', 'Validador', 'Motivo'], inversa(datos.rechazados), 'No hay pedidos rechazados'),
+    'Auditoría': () => tabla(['Hora', 'Pedido', 'Estado anterior', 'Estado nuevo'], inversa(datos.auditoria), 'Todavía no hay cambios de estado'),
+    'Correos': () => tabla(['Hora', 'Cliente', 'Pedido', 'Mensaje'], inversa(datos.correos), 'No se han enviado notificaciones'),
+    'Bodega': () => tabla(['Hora', 'Pedido', 'Orden de alistamiento'], inversa(datos.bodega), 'La bodega solo recibe órdenes de pedidos pagados'),
+    'Comandos': () => tabla(['Hora', 'Pedido', 'Operación'], inversa(datos.comandos), 'No se han hecho cambios administrativos'),
+    'Inventario': () => tabla(['Producto', 'Precio', 'Peso (kg)', 'Stock'],
+      datos.productos.map(p => [p.nombre, dinero(p.precio), p.peso, p.stock]), ''),
+    'Clientes': () => tabla(['Cliente', 'Pedidos aceptados'], datos.clientes.map(c => [c.nombre, c.pedidos]), '')
+  };
+  document.getElementById('panel').innerHTML = paneles[pestanaActual]();
+}
+
+cargar();
+</script>
+</body>
+</html>
